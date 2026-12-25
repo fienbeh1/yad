@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block titulo %}Formulario · YAD{% endblock %}
+{% block cabeza %}
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], processEscapes: true },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+{% endblock %}
+
+{% block contenido %}
+<section class="cabecera-pagina">
+  <div>
+    <p class="sobrelinea">Formulario</p>
+    <h1>Tu formulario de álgebra lineal</h1>
+    <p class="subtitulo-pagina">Las fórmulas base las sincroniza el servidor con el curso. Tus fórmulas propias son privadas y se guardan en la base de datos junto a tu perfil.</p>
+  </div>
+  <a class="btn btn-secundario" href="#mis-formulas">＋ Añadir fórmula propia</a>
+</section>
+
+<section class="panel-bloque">
+  <div class="cabecera-bloque">
+    <h2>Formulario base</h2>
+    <span class="conteo">{{ formulas|length }} fórmulas{% if categoria %} en «{{ categoria }}»{% endif %}</span>
+  </div>
+  <nav class="chips-filtro" aria-label="Filtrar por categoría">
+    <a class="chip-filtro {{ 'activo' if not categoria }}" href="{{ url_for('formulario.formulario') }}">Todas</a>
+    {% for c in categorias %}
+    <a class="chip-filtro {{ 'activo' if categoria == c }}" href="{{ url_for('formulario.formulario', categoria=c) }}">{{ c }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if formulas %}
+  <div class="rejilla-formulas">
+    {% for f in formulas %}
+    <article class="tarjeta-formula">
+      <p class="formula-categoria">{{ f.categoria }}</p>
+      <h3>{{ f.titulo }}</h3>
+      <div class="formula-latex">\[{{ f.latex }}\]</div>
+      {% if f.descripcion %}<p class="formula-descripcion">{{ f.descripcion }}</p>{% endif %}
+      {% if f.variables %}
+      <ul class="formula-variables">
+        {% for v in f.variables %}<li>{{ v }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="vacio"><p>No hay fórmulas en esta categoría.</p><a class="btn btn-fantasma" href="{{ url_for('formulario.formulario') }}">Ver todas</a></div>
+  {% endif %}
+</section>
+
+<section class="panel-bloque" id="mis-formulas">
+  <div class="cabecera-bloque">
+    <h2>Mis fórmulas</h2>
+    <span class="conteo">{{ propias|length }} guardadas</span>
+  </div>
+
+  {% if propias %}
+  <div class="rejilla-formulas">
+    {% for f in propias %}
+    <article class="tarjeta-formula tarjeta-propia">
+      <p class="formula-categoria">{{ f.categoria }}</p>
+      <h3>{{ f.titulo }}</h3>
+      <div class="formula-latex">\[{{ f.latex }}\]</div>
+      {% if f.descripcion %}<p class="formula-descripcion">{{ f.descripcion }}</p>{% endif %}
+      <form method="post" action="{{ url_for('formulario.eliminar_formula', formula_id=f.id) }}" class="formula-eliminar js-confirmar" data-mensaje="¿Eliminar la fórmula «{{ f.titulo }}»?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-pequeno btn-peligro" type="submit">Eliminar</button>
+      </form>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="vacio">
+    <p>Aún no tienes fórmulas propias. Guarda aquí las que uses más: se renderizan igual que las del curso.</p>
+  </div>
+  {% endif %}
+
+  <div class="formulario-caja">
+    <h3>Nueva fórmula</h3>
+    <p class="ayuda-formulario">Escribe LaTeX matemático estándar sin los delimitadores <code>\( \)</code> ni <code>\[ \]</code>. Por ejemplo: <code>A^{-1} = \frac{1}{\det A}\operatorname{adj}(A)</code>.</p>
+    <form method="post" action="{{ url_for('formulario.nueva_formula') }}" class="formulario-rejilla">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Título
+        <input type="text" name="titulo" maxlength="120" required placeholder="Inversa por adjunta">
+      </label>
+      <label>Categoría
+        <input type="text" name="categoria" maxlength="60" list="lista-categorias" placeholder="Mis fórmulas">
+        <datalist id="lista-categorias">
+          {% for c in categorias %}<option value="{{ c }}"></option>{% endfor %}
+          <option value="Mis fórmulas"></option>
+        </datalist>
+      </label>
+      <label class="ancho-total">Expresión LaTeX
+        <textarea name="latex" rows="3" maxlength="1500" required spellcheck="false" placeholder="\operatorname{proy}_{\vec{u}}\vec{v} = \frac{\vec{u}\cdot\vec{v}}{\lVert\vec{u}\rVert^2}\vec{u}"></textarea>
+      </label>
+      <label class="ancho-total">Descripción (opcional)
+        <input type="text" name="descripcion" maxlength="800" placeholder="Cuándo se usa y qué restricciones tiene">
+      </label>
+      <div class="ancho-total formulario-acciones">
+        <button class="btn btn-primario" type="submit">Guardar fórmula</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

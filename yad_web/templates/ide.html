@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block titulo %}IDE · YAD{% endblock %}
+{% block cuerpo_clase %}pagina-ide{% endblock %}
+{% block main_clase %}contenedor-ancho{% endblock %}
+
+{% block contenido %}
+<section class="ide-cabecera">
+  <div>
+    <p class="sobrelinea">IDE de YAD</p>
+    <h1>Escribe, ejecuta y guarda</h1>
+    <p class="subtitulo-pagina">Aritmética exacta con enteros y fracciones, complejos y álgebra lineal. Empieza con <code>yad basico</code> o <code>yad pro</code>; si lo omites, se usa YAD Pro.</p>
+  </div>
+  <div class="ide-cabecera-acciones">
+    <label class="selector-ejemplo">
+      <span>Cargar ejemplo</span>
+      <select id="selector-ejemplos">
+        <option value="">— Elige un ejemplo del curso —</option>
+        {% for e in ejemplos %}
+        <option value="{{ e.id }}" data-titulo="{{ e.titulo }}">{{ e.titulo }} · {{ e.leccion }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <details class="referencia-rapida">
+      <summary class="btn btn-fantasma btn-pequeno">Chuleta rápida</summary>
+      <div class="referencia-panel">
+        <h3>Lo esencial</h3>
+        <ul>
+          <li><code>yad basico</code> / <code>yad pro</code>: nivel del programa (opcional, va en la primera línea).</li>
+          <li><code>x = 3</code> asigna; termina con <code>;</code> si no quieres ver el resultado.</li>
+          <li><code>mostrar x</code> imprime; también puedes escribir una expresión suelta.</li>
+          <li>Matrices: <code>[1 2; 3 4]</code>; vectores fila <code>[1 2 3]</code>; columna <code>[1; 2; 3]</code>.</li>
+          <li>Índices desde 1: <code>A(2, 1)</code>, rangos <code>v(1:3)</code>, <code>A(2, :)</code>.</li>
+          <li>Operadores: <code>+ - * / ^</code>, <code>A'</code>, <code>A \ b</code>, <code>.*</code>, <code>./</code>, <code>.^</code>.</li>
+          <li>Control: <code>si … entonces … fin</code>, <code>para i = 1:5 … fin</code>, <code>mientras … fin</code>.</li>
+          <li>Comentarios con <code>#</code> o <code>%</code>; varias sentencias por línea con <code>;</code>.</li>
+          <li>Constantes: <code>pi</code>, <code>e</code>, <code>i</code> (imaginaria). Complejos: <code>3 + 2i</code>, <code>raiz(-9)</code>, <code>conjugado(z)</code>.</li>
+        </ul>
+        <p>Ejemplo de función propia:</p>
+<pre><code>funcion y = doble(x)
+  y = 2 * x;
+fin
+
+mostrar doble(21)</code></pre>
+      </div>
+    </details>
+  </div>
+</section>
+
+<div class="ide-disposicion">
+  <section class="ide-principal" aria-label="Editor y salida">
+    <div class="ide-editor-caja">
+      <div class="ide-barra">
+        <div class="ventana-barra-puntos" aria-hidden="true"><span class="punto rojo"></span><span class="punto ambar"></span><span class="punto verde"></span></div>
+        <input id="ide-titulo" class="ide-titulo" type="text" maxlength="120" placeholder="Programa sin título" aria-label="Título del programa" value="{{ snippet_inicial.titulo if snippet_inicial else '' }}">
+        <div class="ide-barra-acciones">
+          <button type="button" class="btn btn-pequeno btn-fantasma" id="btn-nuevo" title="Vaciar el editor">Nuevo</button>
+          <button type="button" class="btn btn-pequeno btn-fantasma" id="btn-descargar" title="Descargar como archivo .yad">Descargar</button>
+          <button type="button" class="btn btn-pequeno btn-secundario" id="btn-guardar" title="Guardar como snippet (Ctrl+S)">Guardar snippet</button>
+          <button type="button" class="btn btn-pequeno btn-primario" id="btn-ejecutar" title="Ejecutar (Ctrl+Enter)">▶ Ejecutar</button>
+        </div>
+      </div>
+      <label class="sr-only" for="ide-codigo">Código YAD</label>
+      <textarea id="ide-codigo" class="ide-codigo" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" placeholder="yad basico&#10;mostrar (1 + i)^8">{{ snippet_inicial.codigo if snippet_inicial else '' }}</textarea>
+    </div>
+
+    <form method="post" action="{{ url_for('snippets.guardar') }}" id="form-guardar" class="ide-guardar" hidden>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="origen" value="ide">
+      <input type="hidden" name="id" id="guardar-id" value="{{ snippet_inicial.id if snippet_inicial and snippet_inicial.id else '' }}">
+      <input type="hidden" name="codigo" id="guardar-codigo" value="">
+      <h2>Guardar como snippet</h2>
+      <div class="ide-guardar-rejilla">
+        <label>Título
+          <input type="text" name="titulo" id="guardar-titulo" maxlength="120" required value="{{ snippet_inicial.titulo if snippet_inicial else '' }}">
+        </label>
+        <label>Nivel
+          <select name="nivel">
+            <option value="basico" {{ 'selected' if snippet_inicial and snippet_inicial.get('nivel') == 'basico' }}>YAD Básico</option>
+            <option value="pro" {{ 'selected' if not snippet_inicial or snippet_inicial.get('nivel') != 'basico' }}>YAD Pro</option>
+          </select>
+        </label>
+        <label class="ide-guardar-ancho">Descripción (opcional)
+          <input type="text" name="descripcion" maxlength="600" placeholder="¿Qué resuelve este programa?" value="{{ snippet_inicial.descripcion if snippet_inicial else '' }}">
+        </label>
+      </div>
+      <div class="ide-guardar-pie">
+        <label class="casilla">
+          <input type="checkbox" name="publico" value="1" {{ 'checked' if snippet_inicial and snippet_inicial.publico }}>
+          <span>Compartir en la galería comunitaria (otros equipos podrán verlo y abrirlo)</span>
+        </label>
+        <div class="ide-guardar-botones">
+          <button type="button" class="btn btn-pequeno btn-fantasma" id="btn-cancelar-guardar">Cancelar</button>
+          <button type="submit" class="btn btn-pequeno btn-primario">Guardar</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="ide-salida-caja" aria-live="polite">
+      <div class="ide-salida-cabecera">
+        <h2>Salida</h2>
+        <div class="ide-salida-estado">
+          <span id="salida-tiempo" class="salida-tiempo"></span>
+          <span id="salida-insignia" class="insignia insignia-pendiente">Listo para ejecutar</span>
+        </div>
+      </div>
+      <pre id="salida-texto" class="ide-salida-texto"><span class="salida-vacia">Pulsa «Ejecutar» o presiona Ctrl+Enter para correr tu programa. La salida aparecerá aquí.</span></pre>
+      <div id="salida-error" class="ide-error" hidden>
+        <p class="ide-error-mensaje"></p>
+        <p class="ide-error-ubicacion"></p>
+        <p class="ide-error-pista"></p>
+      </div>
+      <details id="salida-variables" class="ide-variables" hidden>
+        <summary>Variables al terminar</summary>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead><tr><th>Nombre</th><th>Valor</th></tr></thead>
+            <tbody id="salida-variables-cuerpo"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <aside class="ide-panel-funciones" aria-label="Funciones de YAD">
+    <div class="ide-panel-cabecera">
+      <h2>Funciones</h2>
+      <input type="search" id="buscador-funciones" placeholder="Buscar: gauss, det, cruz…" aria-label="Buscar funciones">
+    </div>
+    <p class="ide-panel-ayuda">{{ funciones|length }} funciones y palabras clave. Escribe <code>ayuda("gauss")</code> dentro del editor para ver la firma y un ejemplo.</p>
+    <div class="ide-lista-funciones" id="lista-funciones">
+      {% for f in funciones %}
+      {% set texto_busqueda = (f.nombre ~ ' ' ~ f.alias|join(' ') ~ ' ' ~ f.descripcion ~ ' ' ~ f.firma)|lower %}
+      <details class="funcion" data-nivel="{{ f.nivel }}" data-texto="{{ texto_busqueda }}">
+        <summary>
+          <code class="funcion-nombre">{{ f.nombre }}</code>
+          <span class="funcion-firma">{{ f.firma }}</span>
+          <span class="insignia insignia-nivel">{{ 'Básico' if f.nivel == 'basico' else 'Pro' }}</span>
+        </summary>
+        <div class="funcion-cuerpo">
+          <p>{{ f.descripcion }}</p>
+          {% if f.alias %}<p class="funcion-alias">También: {% for a in f.alias %}<code>{{ a }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<pre><code>{{ f.ejemplo }}</code></pre>
+          <button type="button" class="btn btn-pequeno btn-secundario js-usar-ejemplo" data-codigo="{{ f.ejemplo }}">Cargar en el editor</button>
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </aside>
+</div>
+
+<div id="ide-aviso" class="toast" role="status" aria-live="polite" hidden></div>
+{% endblock %}
+
+{% block scripts %}
+<script type="application/json" id="datos-ejemplos">{{ ejemplos|tojson }}</script>
+<script src="{{ url_for('static', filename='js/ide.js') }}" defer></script>
+{% endblock %}

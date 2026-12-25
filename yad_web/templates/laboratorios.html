@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Laboratorio interactivo · YAD{% endblock %}
+
+{% block contenido %}
+<section class="cabecera-pagina">
+  <div>
+    <p class="sobrelinea">Laboratorio interactivo</p>
+    <h1>Álgebra lineal para tocar y ver</h1>
+    <p class="subtitulo-pagina">Cinco laboratorios con visualizaciones manipulables, problemas resueltos paso a paso y retos ejecutables en YAD. No son exámenes: experimenta, mueve los puntos y comprueba cada resultado con el intérprete.</p>
+  </div>
+  <div class="cabecera-avance">
+    <span class="cabecera-avance-num">{{ talleres|length }}</span>
+    <span class="cabecera-avance-txt">laboratorios interactivos</span>
+  </div>
+</section>
+
+<section class="rejilla-talleres" aria-label="Laboratorios disponibles">
+  {% for t in talleres %}
+  <article class="tarjeta-taller modulo-{{ t.color }}">
+    <div class="tarjeta-taller-cabeza">
+      <span class="tarjeta-taller-icono" aria-hidden="true">{{ t.icono }}</span>
+      <span class="insignia insignia-pendiente">{{ t.nivel }}</span>
+    </div>
+    <h2><a href="{{ url_for('taller.detalle', taller_id=t.id) }}">{{ t.titulo }}</a></h2>
+    <p>{{ t.subtitulo }}</p>
+    <ul class="chips">
+      {% for concepto in t.conceptos[:4] %}<li class="chip">{{ concepto }}</li>{% endfor %}
+    </ul>
+    <p class="tarjeta-taller-meta">{{ t.duracion }} · {{ t.problemas|length }} problemas resueltos · {{ t.retos|length }} retos · widget interactivo</p>
+    <a class="btn btn-primario" href="{{ url_for('taller.detalle', taller_id=t.id) }}">Abrir laboratorio →</a>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="panel-bloque">
+  <div class="caja idea">
+    <div class="caja-etiqueta">Cómo aprovechar el laboratorio</div>
+    <ol class="lista-ordenada">
+      <li>Empieza moviendo el widget y anota dos o tres observaciones («si giro \(v\), el área…»).</li>
+      <li>Lee la teoría y vuelve al widget para comprobar cada afirmación con tus propias manos.</li>
+      <li>Copia los problemas al IDE, ejecútalos y cambia un dato para ver qué cambia y qué se conserva.</li>
+      <li>Resuelve los retos antes de abrir la solución; la pista está para desbloquearte, no para evitarte pensar.</li>
+    </ol>
+    <p>¿Quieres practicar con calificación? Vuelve a las <a href="{{ url_for('curso.indice') }}">lecciones del curso</a> y responde su práctica.</p>
+  </div>
+</section>
+{% endblock %}

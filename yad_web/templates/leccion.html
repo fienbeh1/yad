@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block titulo %}{{ leccion.titulo }} · YAD{% endblock %}
+{% block cuerpo_clase %}pagina-leccion{% endblock %}
+{% block cabeza %}
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']],
+      processEscapes: true,
+      tags: 'none'
+    },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+{% endblock %}
+
+{% block contenido %}
+<nav class="migas" aria-label="Ruta de navegación">
+  <a href="{{ url_for('panel.panel') }}">Panel</a>
+  <span aria-hidden="true">/</span>
+  <a href="{{ url_for('curso.indice') }}#{{ modulo.id }}">{{ modulo.titulo }}</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">Lección {{ leccion.numero }}</span>
+</nav>
+
+<header class="leccion-cabecera modulo-{{ modulo.color }}">
+  <div class="leccion-cabecera-principal">
+    <p class="modulo-etiqueta">{{ modulo.etiqueta }} · Lección {{ leccion.numero }} de {{ modulo.lecciones|length }} del módulo</p>
+    <h1>{{ leccion.titulo }}</h1>
+    <p class="leccion-subtitulo">{{ leccion.subtitulo }}</p>
+    <ul class="leccion-meta">
+      <li><strong>Duración estimada:</strong> {{ leccion.duracion }}</li>
+      <li><strong>Nivel:</strong> {{ leccion.nivel }}</li>
+      <li><strong>Práctica:</strong> {{ leccion.quiz|length }} preguntas · aprueba con {{ '%.0f'|format(umbral * 100) }} %</li>
+    </ul>
+  </div>
+  <div class="leccion-cabecera-estado">
+    {% set e = estado[leccion.id] %}
+    {% if e.completada %}
+      <div class="sello sello-ok"><span class="sello-icono">✓</span><span><strong>Aprobada</strong><small>Mejor puntaje: {{ '%.0f'|format(e.mejor_puntaje * 100) }} %</small></span></div>
+    {% elif e.intentos > 0 %}
+      <div class="sello sello-intento"><span class="sello-icono">↻</span><span><strong>A repasar</strong><small>Mejor puntaje: {{ '%.0f'|format(e.mejor_puntaje * 100) }} % · {{ e.intentos }} {{ 'intento' if e.intentos == 1 else 'intentos' }}</small></span></div>
+    {% else %}
+      <div class="sello sello-pendiente"><span class="sello-icono">○</span><span><strong>Sin practicar</strong><small>Responde la práctica al final</small></span></div>
+    {% endif %}
+  </div>
+</header>
+
+<div class="caja objetivo">
+  <div class="caja-etiqueta">Objetivo de aprendizaje</div>
+  <p>{{ leccion.objetivo }}</p>
+  <ul class="chips" aria-label="Conceptos clave">
+    {% for concepto in leccion.conceptos %}<li class="chip">{{ concepto }}</li>{% endfor %}
+  </ul>
+</div>
+
+<div class="leccion-disposicion">
+  <aside class="leccion-indice" aria-label="Contenido de la lección">
+    <div class="leccion-indice-caja">
+      <p class="leccion-indice-titulo">En esta lección</p>
+      <ol class="leccion-indice-lista">
+        {% for seccion in leccion.secciones %}
+        <li><a href="#sec-{{ loop.index }}">{{ seccion.titulo }}</a></li>
+        {% endfor %}
+        <li><a href="#ejemplos">Ejemplos ejecutables</a></li>
+        {% if leccion.retos %}<li><a href="#retos">Retos</a></li>{% endif %}
+        <li><a href="#quiz">Práctica calificada</a></li>
+      </ol>
+    </div>
+  </aside>
+
+  <article class="leccion-cuerpo">
+    {% for seccion in leccion.secciones %}
+    <section class="leccion-seccion" id="sec-{{ loop.index }}">
+      <h2><span class="seccion-num">{{ loop.index }}</span>{{ seccion.titulo }}</h2>
+      <div class="prosa">{{ seccion.html|safe }}</div>
+    </section>
+    {% endfor %}
+
+    <section class="leccion-seccion" id="ejemplos">
+      <h2><span class="seccion-num">▶</span>Ejemplos ejecutables</h2>
+      <p class="nota-seccion">Puedes ejecutar cada ejemplo aquí mismo. La salida esperada se muestra debajo del código; la salida real aparece al pulsar <em>Ejecutar aquí</em>.</p>
+      {% for ejemplo in leccion.ejemplos_yad %}
+      <article class="ejemplo-yad">
+        <div class="ejemplo-cabecera">
+          <h3>{{ ejemplo.titulo }}</h3>
+          <p>{{ ejemplo.descripcion }}</p>
+        </div>
+        <div class="ventana-codigo">
+          <div class="ventana-barra">
+            <span class="punto rojo"></span><span class="punto ambar"></span><span class="punto verde"></span>
+            <span class="ventana-titulo">ejemplo-{{ leccion.numero }}-{{ loop.index }}.yad</span>
+          </div>
+          <pre class="codigo"><code>{{ ejemplo.codigo }}</code></pre>
+        </div>
+        <div class="ejemplo-salida">
+          <span class="salida-etiqueta">Salida esperada</span>
+          <pre><code>{{ ejemplo.salida }}</code></pre>
+        </div>
+        <div class="ejemplo-acciones">
+          <button type="button" class="btn btn-pequeno btn-primario js-ejecutar" data-fuente="ejemplo">Ejecutar aquí</button>
+          <a class="btn btn-pequeno btn-fantasma" href="{{ url_for('ide.ide', ejemplo=leccion.id ~ ':' ~ loop.index0) }}">Abrir en el IDE</a>
+        </div>
+        <div class="ejecucion-resultado" hidden>
+          <span class="salida-etiqueta">Salida real</span>
+          <pre><code></code></pre>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+
+    {% if leccion.retos %}
+    <section class="leccion-seccion" id="retos">
+      <h2><span class="seccion-num">★</span>Retos</h2>
+      <p class="nota-seccion">Intenta resolverlo antes de mirar la solución. Puedes copiar el código al IDE y comparar.</p>
+      {% for reto in leccion.retos %}
+      <article class="reto">
+        <h3>{{ reto.titulo }}</h3>
+        <p>{{ reto.enunciado }}</p>
+        <details class="desplegable">
+          <summary>Ver pista</summary>
+          <p>{{ reto.pista }}</p>
+        </details>
+        <details class="desplegable">
+          <summary>Ver solución</summary>
+          <div class="ventana-codigo">
+            <pre class="codigo"><code>{{ reto.solucion }}</code></pre>
+          </div>
+          <div class="ejemplo-salida">
+            <span class="salida-etiqueta">Salida esperada</span>
+            <pre><code>{{ reto.salida }}</code></pre>
+          </div>
+          <div class="ejemplo-acciones">
+            <button type="button" class="btn btn-pequeno btn-primario js-ejecutar" data-fuente="reto">Ejecutar aquí</button>
+          </div>
+          <div class="ejecucion-resultado" hidden>
+            <span class="salida-etiqueta">Salida real</span>
+            <pre><code></code></pre>
+          </div>
+        </details>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="leccion-seccion" id="quiz">
+      <h2><span class="seccion-num">✓</span>Práctica calificada</h2>
+
+      {% if resultado_quiz %}
+      <div class="resultado-quiz {{ 'aprobado' if resultado_quiz.aprobada else 'reprobado' }}">
+        <div class="resultado-num">{{ (resultado_quiz.puntaje * 100)|round|int }}<span>%</span></div>
+        <div class="resultado-texto">
+          <h3>{% if resultado_quiz.aprobada %}¡Práctica aprobada!{% else %}Aún no alcanzas el {{ '%.0f'|format(resultado_quiz.umbral * 100) }} %{% endif %}</h3>
+          <p>Acertaste {{ resultado_quiz.aciertos }} de {{ resultado_quiz.total }} preguntas.
+            {% if resultado_quiz.aprobada %}
+              {% if resultado_quiz.aciertos == resultado_quiz.total %}Respondiste todo bien. Puedes continuar con la siguiente lección.{% else %}Revisa abajo las preguntas falladas: la explicación suele aclarar el error.{% endif %}
+            {% else %}
+              Necesitas al menos {{ '%.0f'|format(resultado_quiz.umbral * 100) }} % para marcar la lección como aprobada. Lee la retroalimentación y vuelve a intentarlo; puedes repetir la práctica todas las veces que quieras.
+            {% endif %}
+          </p>
+          <div class="resultado-acciones">
+            <a class="btn btn-secundario" href="{{ url_for('curso.detalle', leccion_id=leccion.id) }}#quiz">Volver a intentar</a>
+            {% if leccion.siguiente and resultado_quiz.aprobada %}
+            <a class="btn btn-primario" href="{{ url_for('curso.detalle', leccion_id=leccion.siguiente) }}">Siguiente lección →</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <ol class="revision-quiz">
+        {% for q in quiz %}
+        <li class="revision-item {{ 'ok' if q.resultado.correcta else 'mal' }}">
+          <p class="revision-estado">{{ '✓ Correcta' if q.resultado.correcta else '✗ Incorrecta' }}</p>
+          <p class="revision-enunciado">{{ q.pregunta }}</p>
+          <p class="revision-respuesta"><strong>Tu respuesta:</strong>
+            {% if not q.resultado.respuesta %}<em>sin respuesta</em>
+            {% elif q.tipo == 'opcion' and q.resultado.respuesta.isdigit() %}{{ q.opciones[q.resultado.respuesta|int] }}
+            {% else %}{{ q.resultado.respuesta }}{% endif %}
+          </p>
+          {% if not q.resultado.correcta %}
+          <p class="revision-correcta"><strong>Respuesta correcta:</strong> {{ q.respuesta_correcta }}</p>
+          {% endif %}
+          <p class="revision-explicacion"><strong>Por qué:</strong> {{ q.explicacion }}</p>
+        </li>
+        {% endfor %}
+      </ol>
+
+      {% else %}
+      <p class="nota-seccion">Elige una sola respuesta por pregunta. Se califica en el servidor y se guarda tu mejor puntaje; no hay límite de intentos.</p>
+      <form method="post" action="{{ url_for('curso.responder_quiz', leccion_id=leccion.id) }}" class="quiz-formulario" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <ol class="quiz-lista">
+          {% for q in quiz %}
+          <li class="quiz-pregunta" id="pregunta-{{ q.id }}">
+            <fieldset>
+              <legend><span class="quiz-num">{{ loop.index }}</span>{{ q.pregunta }}</legend>
+              {% if q.tipo == 'opcion' %}
+              <div class="quiz-opciones">
+                {% for opcion in q.opciones %}
+                <label class="quiz-opcion">
+                  <input type="radio" name="q_{{ q.id }}" value="{{ loop.index0 }}" required>
+                  <span class="quiz-letra">{{ 'ABCDEFGH'[loop.index0] }}</span>
+                  <span class="quiz-texto">{{ opcion }}</span>
+                </label>
+                {% endfor %}
+              </div>
+              {% elif q.tipo == 'numero' %}
+              <div class="quiz-entrada">
+                <label for="in-{{ q.id }}">Tu respuesta numérica</label>
+                <input id="in-{{ q.id }}" type="text" inputmode="decimal" name="q_{{ q.id }}" placeholder="Por ejemplo: 5, −3 o 1/2" required>
+                <p class="quiz-ayuda">Puedes escribir enteros, decimales (con punto o coma) o fracciones como <code>1/2</code>.</p>
+              </div>
+              {% else %}
+              <div class="quiz-entrada">
+                <label for="in-{{ q.id }}">Tu respuesta</label>
+                <input id="in-{{ q.id }}" type="text" name="q_{{ q.id }}" placeholder="Escribe la expresión" required>
+                <p class="quiz-ayuda">Escribe la expresión tal como la darías en clase; YAD ignora espacios y mayúsculas.</p>
+              </div>
+              {% endif %}
+            </fieldset>
+          </li>
+          {% endfor %}
+        </ol>
+        <div class="quiz-envio">
+          <button class="btn btn-primario btn-grande" type="submit">Calificar práctica</button>
+          <p>Se requiere {{ '%.0f'|format(umbral * 100) }} % de aciertos para aprobar.</p>
+        </div>
+      </form>
+      {% endif %}
+    </section>
+
+    <nav class="leccion-navegacion" aria-label="Lecciones anterior y siguiente">
+      {% if anterior_lec %}
+      <a class="nav-leccion nav-anterior" href="{{ url_for('curso.detalle', leccion_id=anterior_lec.id) }}">
+        <span class="nav-leccion-dir">← Lección anterior</span>
+        <span class="nav-leccion-titulo">{{ anterior_lec.titulo }}</span>
+      </a>
+      {% else %}<span></span>{% endif %}
+      {% if siguiente_lec %}
+      <a class="nav-leccion nav-siguiente" href="{{ url_for('curso.detalle', leccion_id=siguiente_lec.id) }}">
+        <span class="nav-leccion-dir">Siguiente lección →</span>
+        <span class="nav-leccion-titulo">{{ siguiente_lec.titulo }}</span>
+      </a>
+      {% else %}
+      <a class="nav-leccion nav-siguiente" href="{{ url_for('curso.indice') }}">
+        <span class="nav-leccion-dir">Fin del recorrido</span>
+        <span class="nav-leccion-titulo">Volver al curso</span>
+      </a>
+      {% endif %}
+    </nav>
+  </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/leccion.js') }}" defer></script>
+{% endblock %}

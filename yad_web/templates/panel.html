@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block titulo %}Panel · YAD{% endblock %}
+
+{% block contenido %}
+<section class="cabecera-pagina">
+  <div>
+    <p class="sobrelinea">Tu panel</p>
+    <h1>Hola, {{ (perfil_actual.nombre_mostrar if perfil_actual and perfil_actual.nombre_mostrar else usuario_actual.nombre or usuario_actual.email).split(' ')[0] }}.</h1>
+    <p class="subtitulo-pagina">
+      {% if resumen.completadas == 0 %}
+        Tu recorrido empieza con una pregunta sencilla: ¿qué tipo de número es cada cosa? Sigue en orden o salta a lo que necesites repasar.
+      {% elif resumen.completadas >= resumen.total %}
+        Completaste las {{ resumen.total }} lecciones. Vuelve a la práctica que quieras reforzar o experimenta en el IDE.
+      {% else %}
+        Llevas {{ resumen.completadas }} de {{ resumen.total }} lecciones aprobadas. Cada práctica se puede repetir; se guarda tu mejor puntaje.
+      {% endif %}
+    </p>
+  </div>
+  {% if siguiente_continuar %}
+  <a class="btn btn-primario btn-grande" href="{{ url_for('curso.detalle', leccion_id=siguiente_continuar.id) }}">
+    Continuar: {{ siguiente_continuar.titulo }}
+  </a>
+  {% else %}
+  <a class="btn btn-primario btn-grande" href="{{ url_for('ide.ide') }}">Abrir el IDE</a>
+  {% endif %}
+</section>
+
+<section class="rejilla-estadisticas">
+  <article class="estadistica">
+    <p class="estadistica-valor">{{ resumen.completadas }}<span>/{{ resumen.total }}</span></p>
+    <p class="estadistica-etiqueta">Lecciones aprobadas</p>
+    <div class="barra-progreso" role="progressbar" aria-valuenow="{{ resumen.porcentaje }}" aria-valuemin="0" aria-valuemax="100" aria-label="Avance total">
+      <span style="width: {{ resumen.porcentaje }}%"></span>
+    </div>
+  </article>
+  <article class="estadistica">
+    <p class="estadistica-valor">{{ resumen.porcentaje }}<span>%</span></p>
+    <p class="estadistica-etiqueta">Avance del curso</p>
+  </article>
+  <article class="estadistica">
+    <p class="estadistica-valor">{{ '%.0f'|format(resumen.promedio * 100) }}<span>%</span></p>
+    <p class="estadistica-etiqueta">Promedio de tu mejor puntaje ({{ resumen.intentadas }} practicadas)</p>
+  </article>
+  <article class="estadistica">
+    <p class="estadistica-valor">{{ snippets|length }}<span>{% if snippets|length == 1 %}+{% else %}+{% endif %}</span></p>
+    <p class="estadistica-etiqueta">Snippets recientes · <a href="{{ url_for('snippets.lista') }}">ver todos</a></p>
+  </article>
+</section>
+
+<section class="panel-bloque">
+  <h2>Tu recorrido por módulos</h2>
+  <div class="rejilla-modulos rejilla-modulos-panel">
+    {% for modulo in resumen.modulos %}
+    <article class="tarjeta-modulo modulo-{{ modulo.color }}">
+      <div class="modulo-cabecera">
+        <div class="modulo-icono" aria-hidden="true">{{ modulo.icono }}</div>
+        <div>
+          <p class="modulo-etiqueta">{{ modulo.etiqueta }}</p>
+          <h3>{{ modulo.titulo }}</h3>
+        </div>
+      </div>
+      <div class="modulo-avance">
+        <span>{{ modulo.hechas }}/{{ modulo.total }} lecciones</span>
+        <div class="barra-progreso" role="progressbar" aria-valuenow="{{ modulo.porcentaje }}" aria-valuemin="0" aria-valuemax="100" aria-label="Avance en {{ modulo.titulo }}">
+          <span style="width: {{ modulo.porcentaje }}%"></span>
+        </div>
+      </div>
+      <ol class="lista-lecciones">
+        {% for leccion in modulo.lecciones %}
+        {% set e = modulo.estado_lecciones[leccion.id] %}
+        <li>
+          <a href="{{ url_for('curso.detalle', leccion_id=leccion.id) }}" class="fila-leccion">
+            <span class="num">{{ leccion.numero }}</span>
+            <span class="fila-leccion-titulo">{{ leccion.titulo }}</span>
+            {% if e.completada %}
+              <span class="insignia insignia-ok" title="Aprobada con {{ '%.0f'|format(e.mejor_puntaje * 100) }}%">✓ {{ '%.0f'|format(e.mejor_puntaje * 100) }}%</span>
+            {% elif e.intentos > 0 %}
+              <span class="insignia insignia-intento" title="Mejor puntaje">Mejor: {{ '%.0f'|format(e.mejor_puntaje * 100) }}%</span>
+            {% else %}
+              <span class="insignia insignia-pendiente">Pendiente</span>
+            {% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel-bloque">
+  <h2>Actividad reciente</h2>
+  {% if intentos %}
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Lección</th><th>Puntaje</th><th>Resultado</th><th>Cuándo</th></tr></thead>
+      <tbody>
+        {% for intento in intentos %}
+        {% set lec = mapa_lecciones.get(intento.leccion_id) %}
+        <tr>
+          <td><a href="{{ url_for('curso.detalle', leccion_id=intento.leccion_id) }}">{{ lec.titulo if lec else intento.leccion_id }}</a></td>
+          <td>{{ '%.0f'|format(intento.puntaje * 100) }} %</td>
+          <td>
+            {% if intento.puntaje >= 0.8 %}<span class="insignia insignia-ok">Aprobada</span>
+            {% else %}<span class="insignia insignia-intento">A repasar</span>{% endif %}
+          </td>
+          <td><time datetime="{{ intento.creado_en }}">{{ intento.creado_en[:16]|replace('T', ' ') }} UTC</time></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio">
+    <p>Todavía no hay intentos de práctica. Cuando respondas tu primer cuestionario verás aquí tu puntaje y tu avance.</p>
+    <a class="btn btn-secundario" href="{{ url_for('curso.indice') }}">Ir al curso</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel-bloque">
+  <div class="cabecera-bloque">
+    <h2>Tus últimos snippets</h2>
+    <a class="enlace" href="{{ url_for('snippets.lista') }}">Gestionar snippets →</a>
+  </div>
+  {% if snippets %}
+  <div class="rejilla-snippets">
+    {% for s in snippets %}
+    <article class="tarjeta-snippet">
+      <div class="tarjeta-snippet-cabecera">
+        <h3>{{ s.titulo }}</h3>
+        <span class="insignia insignia-nivel">{{ 'Básico' if s.nivel == 'basico' else 'Pro' }}</span>
+      </div>
+      <pre><code>{{ s.codigo[:260] }}{% if s.codigo|length > 260 %}…{% endif %}</code></pre>
+      <div class="tarjeta-acciones">
+        <a class="btn btn-pequeno btn-secundario" href="{{ url_for('ide.ide', snippet=s.id) }}">Abrir en IDE</a>
+        {% if s.publico %}<span class="insignia insignia-ok">Público</span>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="vacio">
+    <p>Los snippets son tus apuntes ejecutables: guarda una matriz, una función o un procedimiento y ábrelo cuando lo necesites.</p>
+    <div class="vacio-acciones">
+      <a class="btn btn-secundario" href="{{ url_for('ide.ide') }}">Escribir en el IDE</a>
+      <a class="btn btn-fantasma" href="{{ url_for('snippets.lista') }}#nuevo">Crear snippet</a>
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

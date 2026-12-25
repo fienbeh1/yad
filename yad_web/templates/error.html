@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }} · YAD{% endblock %}
+
+{% block contenido %}
+<section class="pagina-estado">
+  <p class="sobrelinea">Error {{ codigo }}</p>
+  <h1>{{ titulo }}</h1>
+  <p class="subtitulo-pagina">{{ mensaje }}</p>
+  <div class="hero-acciones">
+    {% if usuario_actual %}
+    <a class="btn btn-primario" href="{{ url_for('panel.panel') }}">Ir a mi panel</a>
+    {% else %}
+    <a class="btn btn-primario" href="{{ url_for('publico.inicio') }}">Ir al inicio</a>
+    {% endif %}
+    {% if usuario_actual %}<a class="btn btn-fantasma" href="{{ url_for('curso.indice') }}">Ver el curso</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

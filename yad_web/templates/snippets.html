@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block titulo %}Snippets · YAD{% endblock %}
+
+{% block contenido %}
+<section class="cabecera-pagina">
+  <div>
+    <p class="sobrelinea">Snippets</p>
+    <h1>Tus apuntes ejecutables</h1>
+    <p class="subtitulo-pagina">Un snippet es un programa YAD guardado: una fórmula resuelta, un procedimiento de Gauss o una función propia. Son privados por defecto; si los marcas como públicos, aparecen en la galería comunitaria para que otros equipos los copien a su espacio.</p>
+  </div>
+  <a class="btn btn-primario" href="#nuevo">{{ 'Editar snippet' if editar else '＋ Nuevo snippet' }}</a>
+</section>
+
+<section class="panel-bloque" id="nuevo">
+  <h2>{{ 'Editar snippet' if editar else 'Crear snippet' }}</h2>
+  {% if editar %}
+  <p class="nota-seccion">Estás editando <strong>{{ editar.titulo }}</strong>. Si quieres ejecutarlo antes de guardar, <a href="{{ url_for('ide.ide', snippet=editar.id) }}">ábrelo en el IDE</a>.</p>
+  {% else %}
+  <p class="nota-seccion">Escribe el código aquí o créalo primero en el <a href="{{ url_for('ide.ide') }}">IDE</a> y pulsa «Guardar snippet».</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('snippets.guardar') }}" class="formulario-snippet">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="id" value="{{ editar.id if editar else '' }}">
+    <div class="formulario-rejilla">
+      <label>Título
+        <input type="text" name="titulo" maxlength="120" required placeholder="Gauss-Jordan de una matriz 3×3" value="{{ editar.titulo if editar else '' }}">
+      </label>
+      <label>Nivel
+        <select name="nivel">
+          <option value="basico" {{ 'selected' if editar and editar.nivel == 'basico' }}>YAD Básico</option>
+          <option value="pro" {{ 'selected' if not editar or editar.nivel != 'basico' }}>YAD Pro</option>
+        </select>
+      </label>
+      <label class="ancho-total">Descripción (opcional)
+        <input type="text" name="descripcion" maxlength="600" placeholder="¿Qué hace y qué debes cambiar para reutilizarlo?" value="{{ editar.descripcion if editar else '' }}">
+      </label>
+      <label class="ancho-total">Código YAD
+        <textarea name="codigo" rows="10" required spellcheck="false" class="campo-codigo" placeholder="yad pro&#10;A = [2 1; 1 -1];&#10;b = [5; 1];&#10;mostrar A \ b">{{ editar.codigo if editar else '' }}</textarea>
+      </label>
+    </div>
+    <div class="formulario-snippet-pie">
+      <label class="casilla">
+        <input type="checkbox" name="publico" value="1" {{ 'checked' if editar and editar.publico }}>
+        <span>Publicar en la galería comunitaria</span>
+      </label>
+      <div class="formulario-acciones">
+        {% if editar %}<a class="btn btn-fantasma" href="{{ url_for('snippets.lista') }}#nuevo">Cancelar edición</a>{% endif %}
+        <button class="btn btn-primario" type="submit">{{ 'Guardar cambios' if editar else 'Guardar snippet' }}</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<section class="panel-bloque">
+  <div class="cabecera-bloque">
+    <h2>Mis snippets</h2>
+    <span class="conteo">{{ propios|length }} guardados</span>
+  </div>
+  {% if propios %}
+  <div class="rejilla-snippets">
+    {% for s in propios %}
+    <article class="tarjeta-snippet">
+      <div class="tarjeta-snippet-cabecera">
+        <h3>{{ s.titulo }}</h3>
+        <div class="tarjeta-insignias">
+          <span class="insignia insignia-nivel">{{ 'Básico' if s.nivel == 'basico' else 'Pro' }}</span>
+          {% if s.publico %}<span class="insignia insignia-ok">Público</span>{% else %}<span class="insignia insignia-pendiente">Privado</span>{% endif %}
+        </div>
+      </div>
+      {% if s.descripcion %}<p class="tarjeta-snippet-desc">{{ s.descripcion }}</p>{% endif %}
+      <pre><code>{{ s.codigo[:420] }}{% if s.codigo|length > 420 %}…{% endif %}</code></pre>
+      <p class="tarjeta-snippet-fecha">Actualizado: <time datetime="{{ s.actualizado_en }}">{{ s.actualizado_en[:16]|replace('T', ' ') }} UTC</time></p>
+      <div class="tarjeta-acciones">
+        <a class="btn btn-pequeno btn-primario" href="{{ url_for('ide.ide', snippet=s.id) }}">Abrir en IDE</a>
+        <a class="btn btn-pequeno btn-secundario" href="{{ url_for('snippets.lista', editar=s.id) }}#nuevo">Editar</a>
+        <a class="btn btn-pequeno btn-fantasma" href="{{ url_for('snippets.descargar', snippet_id=s.id) }}">Descargar</a>
+        <form method="post" action="{{ url_for('snippets.eliminar', snippet_id=s.id) }}" class="js-confirmar" data-mensaje="¿Eliminar el snippet «{{ s.titulo }}»? Esta acción no se puede deshacer.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-pequeno btn-peligro" type="submit">Eliminar</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="vacio">
+    <p>No tienes snippets todavía. Crea el primero con el formulario de arriba o desde el IDE.</p>
+    <a class="btn btn-secundario" href="{{ url_for('ide.ide') }}">Abrir el IDE</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel-bloque" id="galeria">
+  <div class="cabecera-bloque">
+    <h2>Galería comunitaria</h2>
+    <span class="conteo">{{ publicos|length }} públicos</span>
+  </div>
+  {% if publicos %}
+  <div class="rejilla-snippets">
+    {% for s in publicos %}
+    <article class="tarjeta-snippet tarjeta-comunitaria">
+      <div class="tarjeta-snippet-cabecera">
+        <h3>{{ s.titulo }}</h3>
+        <div class="tarjeta-insignias">
+          <span class="insignia insignia-nivel">{{ 'Básico' if s.nivel == 'basico' else 'Pro' }}</span>
+        </div>
+      </div>
+      <p class="tarjeta-snippet-autor">Por {{ s.autor_nombre }}</p>
+      {% if s.descripcion %}<p class="tarjeta-snippet-desc">{{ s.descripcion }}</p>{% endif %}
+      <pre><code>{{ s.codigo[:420] }}{% if s.codigo|length > 420 %}…{% endif %}</code></pre>
+      <div class="tarjeta-acciones">
+        <form method="post" action="{{ url_for('snippets.copiar', snippet_id=s.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-pequeno btn-secundario" type="submit">Copiar y abrir en el IDE</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="vacio">
+    <p>Nadie ha publicado snippets aún. Marca «Publicar en la galería comunitaria» al guardar uno tuyo para estrenarla.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

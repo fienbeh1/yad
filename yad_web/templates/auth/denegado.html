@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso no autorizado · YAD{% endblock %}
+
+{% block contenido %}
+<section class="pagina-estado">
+  <p class="sobrelinea">Acceso restringido</p>
+  <h1>Tu cuenta no tiene acceso a este espacio</h1>
+  <div class="caja contra">
+    <div class="caja-etiqueta">Motivo</div>
+    <p>{{ motivo }}</p>
+  </div>
+  {% if email %}
+  <p>La cuenta con la que intentaste entrar fue <strong>{{ email }}</strong> (proveedor: {{ proveedor|capitalize }}).</p>
+  {% endif %}
+  <ul class="lista-ordenada">
+    <li>Si tienes otra cuenta institucional, vuelve a intentarlo y elige la correcta en la pantalla del proveedor.</li>
+    <li>Si tu correo es institucional pero el servidor tiene lista blanca, pide al responsable que te agregue a <code>YAD_ALLOWLIST</code>.</li>
+    <li>Si el problema persiste, comparte este mensaje con el administrador del proyecto.</li>
+  </ul>
+  <div class="hero-acciones">
+    <a class="btn btn-primario" href="{{ url_for('publico.inicio') }}#acceso">Intentar con otra cuenta</a>
+    <a class="btn btn-fantasma" href="{{ url_for('publico.inicio') }}">Volver al inicio</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block titulo %}{{ taller.titulo }} · Laboratorio YAD{% endblock %}
+{% block cuerpo_clase %}pagina-leccion{% endblock %}
+{% block cabeza %}
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']],
+      processEscapes: true,
+      tags: 'none'
+    },
+    svg: { fontCache: 'global' },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+{% endblock %}
+
+{% block contenido %}
+<nav class="migas" aria-label="Ruta de navegación">
+  <a href="{{ url_for('panel.panel') }}">Panel</a>
+  <span aria-hidden="true">/</span>
+  <a href="{{ url_for('taller.indice') }}">Laboratorio interactivo</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">Laboratorio {{ taller.numero }} de {{ talleres|length }}</span>
+</nav>
+
+<header class="leccion-cabecera modulo-{{ taller.color }}">
+  <div class="leccion-cabecera-principal">
+    <p class="modulo-etiqueta">Laboratorio interactivo · {{ taller.nivel }} · {{ taller.duracion }}</p>
+    <h1>{{ taller.titulo }}</h1>
+    <p class="leccion-subtitulo">{{ taller.subtitulo }}</p>
+    <ul class="leccion-meta">
+      <li><strong>Práctica:</strong> {{ taller.problemas|length }} problemas resueltos · {{ taller.retos|length }} retos ejecutables</li>
+      <li><strong>Visualización:</strong> {{ taller.widget_titulo }}</li>
+    </ul>
+  </div>
+  <div class="leccion-cabecera-estado">
+    <div class="sello sello-ok"><span class="sello-icono">{{ taller.icono }}</span><span><strong>Sin calificación</strong><small>Experimenta y comprueba con YAD</small></span></div>
+  </div>
+</header>
+
+<div class="caja objetivo">
+  <div class="caja-etiqueta">Objetivo de aprendizaje</div>
+  <p>{{ taller.objetivo }}</p>
+  <ul class="chips" aria-label="Conceptos clave">
+    {% for concepto in taller.conceptos %}<li class="chip">{{ concepto }}</li>{% endfor %}
+  </ul>
+</div>
+
+<div class="leccion-disposicion">
+  <aside class="leccion-indice" aria-label="Contenido del laboratorio">
+    <div class="leccion-indice-caja">
+      <p class="leccion-indice-titulo">En este laboratorio</p>
+      <ol class="leccion-indice-lista">
+        <li><a href="#laboratorio">Visualización interactiva</a></li>
+        {% for seccion in taller.secciones %}
+        <li><a href="#sec-{{ loop.index }}">{{ seccion.titulo }}</a></li>
+        {% endfor %}
+        <li><a href="#problemas">Problemas resueltos</a></li>
+        {% if taller.retos %}<li><a href="#retos">Retos</a></li>{% endif %}
+      </ol>
+    </div>
+  </aside>
+
+  <article class="leccion-cuerpo">
+    <section class="leccion-seccion" id="laboratorio">
+      <h2><span class="seccion-num">✦</span>{{ taller.widget_titulo }}</h2>
+      <p class="nota-seccion">{{ taller.widget_ayuda }}</p>
+      <div class="lab-widget" data-widget="{{ taller.widget }}">
+        <p class="lab-cargando">Cargando el laboratorio interactivo… Si ves este mensaje durante mucho tiempo, activa JavaScript en tu navegador.</p>
+      </div>
+    </section>
+
+    {% for seccion in taller.secciones %}
+    <section class="leccion-seccion" id="sec-{{ loop.index }}">
+      <h2><span class="seccion-num">{{ loop.index }}</span>{{ seccion.titulo }}</h2>
+      <div class="prosa">{{ seccion.html|safe }}</div>
+    </section>
+    {% endfor %}
+
+    <section class="leccion-seccion" id="problemas">
+      <h2><span class="seccion-num">▶</span>Problemas resueltos y ejecutables</h2>
+      <p class="nota-seccion">Ejecuta cada programa con <em>Ejecutar aquí</em> y compara la salida real con la esperada. También puedes copiar el código en el <a href="{{ url_for('ide.ide') }}">IDE</a> y modificar los datos.</p>
+      {% for problema in taller.problemas %}
+      <article class="ejemplo-yad">
+        <div class="ejemplo-cabecera">
+          <h3>{{ loop.index }}. {{ problema.titulo }}</h3>
+          <p class="prosa">{{ problema.enunciado|safe }}</p>
+        </div>
+        <div class="ventana-codigo">
+          <div class="ventana-barra">
+            <span class="punto rojo"></span><span class="punto ambar"></span><span class="punto verde"></span>
+            <span class="ventana-titulo">laboratorio-{{ taller.numero }}-{{ loop.index }}.yad</span>
+          </div>
+          <pre class="codigo"><code>{{ problema.codigo }}</code></pre>
+        </div>
+        {% if problema.salida %}
+        <div class="ejemplo-salida">
+          <span class="salida-etiqueta">{{ 'Salida esperada antes del error' if problema.es_error else 'Salida esperada' }}</span>
+          <pre><code>{{ problema.salida }}</code></pre>
+        </div>
+        {% endif %}
+        {% if problema.nota_error %}<p class="nota-seccion"><strong>Error esperado.</strong> {{ problema.nota_error|replace('El programa se detiene con el error: ', '') }}</p>{% endif %}
+        <div class="ejemplo-acciones">
+          <button type="button" class="btn btn-pequeno btn-primario js-ejecutar" data-fuente="problema">Ejecutar aquí</button>
+        </div>
+        <div class="ejecucion-resultado" hidden>
+          <span class="salida-etiqueta">Salida real</span>
+          <pre><code></code></pre>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+
+    {% if taller.retos %}
+    <section class="leccion-seccion" id="retos">
+      <h2><span class="seccion-num">★</span>Retos</h2>
+      <p class="nota-seccion">Intenta resolverlos por tu cuenta antes de abrir la solución. La pista te orienta; la solución muestra un programa YAD que puedes ejecutar.</p>
+      {% for reto in taller.retos %}
+      <article class="reto">
+        <h3>{{ loop.index }}. {{ reto.titulo }}</h3>
+        <p class="prosa">{{ reto.enunciado|safe }}</p>
+        <details class="desplegable">
+          <summary>Ver pista</summary>
+          <p>{{ reto.pista }}</p>
+        </details>
+        <details class="desplegable">
+          <summary>Ver solución</summary>
+          <div class="ventana-codigo">
+            <pre class="codigo"><code>{{ reto.solucion }}</code></pre>
+          </div>
+          <div class="ejemplo-salida">
+            <span class="salida-etiqueta">Salida esperada</span>
+            <pre><code>{{ reto.salida }}</code></pre>
+          </div>
+          <div class="ejemplo-acciones">
+            <button type="button" class="btn btn-pequeno btn-primario js-ejecutar" data-fuente="reto">Ejecutar aquí</button>
+          </div>
+          <div class="ejecucion-resultado" hidden>
+            <span class="salida-etiqueta">Salida real</span>
+            <pre><code></code></pre>
+          </div>
+        </details>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <p class="nota-seccion lab-fuentes"><strong>Sobre las fuentes.</strong> {{ taller.fuentes }}</p>
+
+    <nav class="leccion-navegacion" aria-label="Laboratorios anterior y siguiente">
+      {% if anterior_lab %}
+      <a class="nav-leccion nav-anterior" href="{{ url_for('taller.detalle', taller_id=anterior_lab.id) }}">
+        <span class="nav-leccion-dir">← Laboratorio anterior</span>
+        <span class="nav-leccion-titulo">{{ anterior_lab.titulo }}</span>
+      </a>
+      {% else %}<span></span>{% endif %}
+      {% if siguiente_lab %}
+      <a class="nav-leccion nav-siguiente" href="{{ url_for('taller.detalle', taller_id=siguiente_lab.id) }}">
+        <span class="nav-leccion-dir">Siguiente laboratorio →</span>
+        <span class="nav-leccion-titulo">{{ siguiente_lab.titulo }}</span>
+      </a>
+      {% else %}
+      <a class="nav-leccion nav-siguiente" href="{{ url_for('taller.indice') }}">
+        <span class="nav-leccion-dir">Fin del laboratorio</span>
+        <span class="nav-leccion-titulo">Volver a todos los laboratorios</span>
+      </a>
+      {% endif %}
+    </nav>
+  </article>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lab-base.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/lab-geometria.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/lab-matrices.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/leccion.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,22 @@
+# Cosas que no deben entrar a la imagen de producción.
+.git
+.gitignore
+.dockerignore
+Dockerfile
+render.yaml
+.env
+.env.*
+!.env.example
+.pytest_cache
+**/__pycache__
+**/*.pyc
+**/*.pyo
+*.pdb
+instance/
+salida/
+docs/
+tests/
+herramientas/
+mps/
+*.md
+!requirements.txt

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="MPSProject">
+    <projectModules>
+      <modulePath path="$PROJECT_DIR$/languages/yad/mx.unadmexico.yad.mpl" folder="" />
+      <modulePath path="$PROJECT_DIR$/solutions/mx.unadmexico.yad.sandbox/mx.unadmexico.yad.sandbox.msd" folder="" />
+    </projectModules>
+  </component>
+</project>

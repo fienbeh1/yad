@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titulo %}Perfil · YAD{% endblock %}
+
+{% block contenido %}
+<section class="cabecera-pagina">
+  <div>
+    <p class="sobrelinea">Perfil</p>
+    <h1>{{ perfil.nombre_mostrar or perfil.nombre or perfil.email }}</h1>
+    <p class="subtitulo-pagina">Estos datos personales son opcionales y solo los ves tú. La identidad de tu cuenta la confirma el proveedor de inicio de sesión.</p>
+  </div>
+</section>
+
+<div class="perfil-disposicion">
+  <section class="panel-bloque perfil-formulario">
+    <h2>Datos del equipo</h2>
+    <form method="post" action="{{ url_for('perfil.actualizar') }}" class="formulario-rejilla">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Nombre para mostrar
+        <input type="text" name="nombre_mostrar" maxlength="80" value="{{ perfil.nombre_mostrar or '' }}" placeholder="Como quieres que te llamemos">
+      </label>
+      <label>Grupo o equipo
+        <input type="text" name="grupo" maxlength="60" value="{{ perfil.grupo or '' }}" placeholder="Equipo 3 · Grupo 301">
+      </label>
+      <label>Matrícula (opcional)
+        <input type="text" name="matricula" maxlength="40" value="{{ perfil.matricula or '' }}" placeholder="Solo si tu equipo la usa para identificarse">
+      </label>
+      <label>Rol
+        <input type="text" value="{{ perfil.rol|capitalize }}" disabled>
+      </label>
+      <label class="ancho-total">Objetivo personal
+        <textarea name="objetivo" rows="3" maxlength="500" placeholder="¿Qué quieres lograr con este curso? Por ejemplo: preparar el examen de álgebra lineal o programar mi primer solver.">{{ perfil.objetivo or '' }}</textarea>
+      </label>
+      <div class="ancho-total formulario-acciones">
+        <button class="btn btn-primario" type="submit">Guardar perfil</button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="perfil-lateral">
+    <section class="panel-bloque">
+      <h2>Cuenta</h2>
+      <dl class="lista-datos">
+        <div><dt>Correo</dt><dd>{{ perfil.email }}</dd></div>
+        <div><dt>Acceso</dt><dd>
+          {% if perfil.proveedor == 'google' %}Google
+          {% elif perfil.proveedor == 'microsoft' %}Microsoft
+          {% elif perfil.proveedor == 'desarrollo' %}Desarrollo local (solo pruebas)
+          {% else %}{{ perfil.proveedor }}{% endif %}
+        </dd></div>
+        <div><dt>Miembro desde</dt><dd><time datetime="{{ perfil.creado_en }}">{{ perfil.creado_en[:10] }}</time></dd></div>
+        <div><dt>Último acceso</dt><dd><time datetime="{{ perfil.ultimo_acceso }}">{{ perfil.ultimo_acceso[:16]|replace('T', ' ') }} UTC</time></dd></div>
+      </dl>
+    </section>
+
+    <section class="panel-bloque">
+      <h2>Tu avance</h2>
+      <dl class="lista-datos">
+        <div><dt>Lecciones aprobadas</dt><dd>{{ resumen.completadas }} de {{ resumen.total }} ({{ resumen.porcentaje }} %)</dd></div>
+        <div><dt>Prácticas intentadas</dt><dd>{{ resumen.intentadas }}</dd></div>
+        <div><dt>Promedio del mejor puntaje</dt><dd>{{ '%.0f'|format(resumen.promedio * 100) }} %</dd></div>
+      </dl>
+      <p class="perfil-nota">Tu avance, intentos, snippets y fórmulas propias se guardan asociados a esta cuenta. Si el equipo usa una base PostgreSQL (Neon), estos datos sobreviven a los redeploys del servicio.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

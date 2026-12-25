@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block titulo %}Curso · YAD{% endblock %}
+
+{% block contenido %}
+<section class="cabecera-pagina">
+  <div>
+    <p class="sobrelinea">Curso</p>
+    <h1>Ruta de aprendizaje</h1>
+    <p class="subtitulo-pagina">Cuatro módulos, {{ resumen.total }} lecciones. Las de números no necesitan código; las de vectores son <strong>YAD Básico</strong>; matrices, sistemas y determinantes son <strong>YAD Pro</strong>. Aprueba cada práctica con al menos un 80 %.</p>
+  </div>
+  <div class="cabecera-avance">
+    <span class="cabecera-avance-num">{{ resumen.porcentaje }}%</span>
+    <span class="cabecera-avance-txt">{{ resumen.completadas }} de {{ resumen.total }} aprobadas</span>
+  </div>
+</section>
+
+{% for modulo in resumen.modulos %}
+<section class="bloque-modulo modulo-{{ modulo.color }}" id="{{ modulo.id }}">
+  <div class="bloque-modulo-cabecera">
+    <div class="modulo-icono" aria-hidden="true">{{ modulo.icono }}</div>
+    <div class="bloque-modulo-texto">
+      <p class="modulo-etiqueta">{{ modulo.etiqueta }} · {{ modulo.hechas }}/{{ modulo.total }} aprobadas</p>
+      <h2>{{ modulo.titulo }}</h2>
+      <p>{{ modulo.descripcion }}</p>
+    </div>
+  </div>
+  <ol class="lista-lecciones lista-lecciones-grande">
+    {% for leccion in modulo.lecciones %}
+    {% set e = modulo.estado_lecciones[leccion.id] %}
+    <li>
+      <a href="{{ url_for('curso.detalle', leccion_id=leccion.id) }}" class="fila-leccion fila-leccion-grande">
+        <span class="num">{{ leccion.numero }}</span>
+        <span class="fila-leccion-cuerpo">
+          <span class="fila-leccion-titulo">{{ leccion.titulo }}</span>
+          <span class="fila-leccion-sub">{{ leccion.subtitulo }}</span>
+          <span class="fila-leccion-meta">{{ leccion.duracion }} · {{ leccion.nivel }} · práctica de {{ leccion.quiz|length }} preguntas</span>
+        </span>
+        <span class="fila-leccion-estado">
+          {% if e.completada %}
+            <span class="insignia insignia-ok">✓ Aprobada · {{ '%.0f'|format(e.mejor_puntaje * 100) }}%</span>
+          {% elif e.intentos > 0 %}
+            <span class="insignia insignia-intento">Mejor: {{ '%.0f'|format(e.mejor_puntaje * 100) }}% · {{ e.intentos }} {{ 'intento' if e.intentos == 1 else 'intentos' }}</span>
+          {% else %}
+            <span class="insignia insignia-pendiente">Empezar</span>
+          {% endif %}
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endfor %}
+
+<section class="bloque-modulo modulo-azul" id="laboratorio">
+  <div class="bloque-modulo-cabecera">
+    <div class="modulo-icono" aria-hidden="true">✦</div>
+    <div class="bloque-modulo-texto">
+      <p class="modulo-etiqueta">Laboratorio interactivo · sin calificación</p>
+      <h2>Álgebra lineal para tocar y ver</h2>
+      <p>Cinco laboratorios con visualizaciones manipulables para experimentar con el plano complejo, los vectores, Gauss-Jordan, el determinante como área y la regla de Cramer. Ideales para reforzar antes o después de cada práctica.</p>
+    </div>
+  </div>
+  <ol class="lista-lecciones lista-lecciones-grande">
+    {% for t in talleres %}
+    <li>
+      <a href="{{ url_for('taller.detalle', taller_id=t.id) }}" class="fila-leccion fila-leccion-grande">
+        <span class="num">{{ t.icono }}</span>
+        <span class="fila-leccion-cuerpo">
+          <span class="fila-leccion-titulo">{{ t.titulo }}</span>
+          <span class="fila-leccion-sub">{{ t.subtitulo }}</span>
+          <span class="fila-leccion-meta">{{ t.duracion }} · {{ t.nivel }} · {{ t.problemas|length }} problemas resueltos · {{ t.retos|length }} retos</span>
+        </span>
+        <span class="fila-leccion-estado"><span class="insignia insignia-intento">Abrir laboratorio →</span></span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="panel-bloque">
+  <div class="dos-columnas dos-columnas-equilibradas">
+    <div class="caja idea">
+      <div class="caja-etiqueta">Cómo estudiar cada lección</div>
+      <ol class="lista-ordenada">
+        <li>Lee los conceptos y detente en los <strong>contraejemplos</strong>: ahí viven los errores frecuentes.</li>
+        <li>Ejecuta los ejemplos en el IDE y cambia un dato para ver qué pasa.</li>
+        <li>Intenta el reto antes de abrir la solución.</li>
+        <li>Resuelve la práctica sin calculadora externa; si fallas, lee la explicación y vuelve a intentarlo. Se guarda tu mejor puntaje.</li>
+      </ol>
+    </div>
+    <div class="caja prop">
+      <div class="caja-etiqueta">Atajos</div>
+      <p>¿Quieres experimentar sin seguir una lección? Abre el <a href="{{ url_for('ide.ide') }}">IDE</a>, carga un ejemplo del curso y ejecútalo. Las funciones disponibles aparecen en el panel <em>Funciones</em>.</p>
+      <p>¿Buscas una fórmula? El <a href="{{ url_for('formulario.formulario') }}">formulario</a> reúne las identidades del curso y te deja guardar las tuyas.</p>
+      <p>¿Quieres reutilizar código? Guarda un <a href="{{ url_for('snippets.lista') }}">snippet</a> y ábrelo después en el IDE.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

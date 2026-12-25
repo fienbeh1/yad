@@ -1,0 +1,59 @@
+# Blueprint de Render para YAD (servicio web con Docker).
+#
+# Cómo usarlo:
+#   1. Sube este repositorio a GitHub.
+#   2. En Render: New > Blueprint > elige el repositorio. Render lee este archivo.
+#   3. Captura los valores marcados con «sync: false» en el panel del servicio:
+#      DATABASE_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, MICROSOFT_CLIENT_ID,
+#      MICROSOFT_CLIENT_SECRET y, si se usa, YAD_ALLOWLIST.
+#   4. Cuando el servicio tenga URL pública, copia esa URL en YAD_BASE_URL
+#      (o confía en RENDER_EXTERNAL_URL, que Render define automáticamente).
+#
+# Documentación paso a paso: docs/DESPLIEGUE.md
+
+services:
+  - type: web
+    name: yad
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: oregon
+    healthCheckPath: /salud
+    autoDeploy: true
+    envVars:
+      # Producción: desactiva el acceso local de desarrollo y exige YAD_SECRET_KEY.
+      - key: YAD_ENV
+        value: production
+      # Render genera una clave aleatoria larga; si se cambia, se cierran las sesiones.
+      - key: YAD_SECRET_KEY
+        generateValue: true
+      # Cadena de conexión de NeonDB u otro PostgreSQL:
+      #   postgresql://USUARIO:CONTRASENA@HOST/BASE?sslmode=require
+      # Si se deja vacía, YAD usa SQLite dentro del contenedor (se pierde al redesplegar).
+      - key: DATABASE_URL
+        sync: false
+      # OAuth de Google (opcional si se configura Microsoft).
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      # OAuth de Microsoft / Entra ID (opcional si se configura Google).
+      - key: MICROSOFT_CLIENT_ID
+        sync: false
+      - key: MICROSOFT_CLIENT_SECRET
+        sync: false
+      # «common», «organizations» o el ID de inquilino de la institución.
+      - key: MICROSOFT_TENANT
+        value: common
+      # Dominios de correo permitidos (separados por comas). Por defecto: nube.unadmexico.mx
+      - key: YAD_DOMINIOS
+        value: nube.unadmexico.mx
+      # Lista blanca opcional de correos completos (separados por comas o punto y coma).
+      # Si se define, solo esos correos pueden entrar aunque su dominio sea institucional.
+      - key: YAD_ALLOWLIST
+        sync: false
+      # URL pública del servicio, p. ej. https://yad.onrender.com (sin barra final).
+      # Si se deja vacía se usa RENDER_EXTERNAL_URL.
+      - key: YAD_BASE_URL
+        sync: false

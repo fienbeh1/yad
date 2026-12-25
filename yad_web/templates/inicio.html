@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block titulo %}YAD · Aprende álgebra lineal en español, con un lenguaje que puedes ejecutar{% endblock %}
+{% block cuerpo_clase %}pagina-inicio{% endblock %}
+
+{% block contenido %}
+<section class="hero">
+  <div class="hero-texto">
+    <p class="sobrelinea">LMS + IDE · UNADM</p>
+    <h1>Aprende álgebra lineal <span class="resalte">escribiéndola</span>.</h1>
+    <p class="hero-parrafo">
+      <strong>YAD</strong> es un lenguaje de programación en español pensado para el álgebra lineal.
+      Aquí estudias cada concepto con lecciones breves, ejemplos que puedes ejecutar, contraejemplos
+      para cazar errores y práctica calificada; y todo lo compruebas en el mismo lugar con el intérprete.
+    </p>
+    <div class="hero-acciones">
+      <a class="btn btn-primario btn-grande" href="#acceso">Entrar al curso</a>
+      <a class="btn btn-secundario btn-grande" href="#curso">Ver el temario</a>
+    </div>
+    <ul class="hero-datos">
+      <li><strong>{{ total_lecciones }}</strong> lecciones guiadas</li>
+      <li><strong>4</strong> módulos: números, vectores, matrices y determinantes</li>
+      <li><strong>80 %</strong> para aprobar cada práctica</li>
+    </ul>
+  </div>
+
+  <div class="hero-codigo" aria-label="Ejemplo de código YAD">
+    <div class="ventana-barra">
+      <span class="punto rojo"></span><span class="punto ambar"></span><span class="punto verde"></span>
+      <span class="ventana-titulo">sistema.yad</span>
+    </div>
+<pre><code><span class="c-com"># Resolver Ax = b y comprobar la solución</span>
+<span class="c-kw">yad pro</span>
+A = [1 -1 4; 4 2 -2; 2 3 1];
+b = [7 10 23];
+x = gauss(A, b);
+<span class="c-kw">mostrar</span> x
+<span class="c-kw">mostrar</span> A * x
+<span class="c-kw">mostrar</span> det(A)</code></pre>
+    <div class="hero-salida">
+<pre><code>[ 1 ]
+[ 6 ]
+[ 3 ]
+[  7 ]
+[ 10 ]
+[ 23 ]
+48</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="curso">
+  <div class="seccion-cabecera">
+    <p class="sobrelinea">El recorrido</p>
+    <h2>De los números a los determinantes</h2>
+    <p class="seccion-intro">La ruta empieza donde suelen empezar los tropiezos: los conjuntos numéricos. Después vienen los vectores (YAD Básico) y las matrices, sistemas y determinantes (YAD Pro). Cada lección incluye conceptos, propiedades, ejemplos, contraejemplos y una práctica de cinco preguntas.</p>
+  </div>
+  <div class="rejilla-modulos">
+    {% for modulo in modulos %}
+    <article class="tarjeta-modulo modulo-{{ modulo.color }}">
+      <div class="modulo-icono" aria-hidden="true">{{ modulo.icono }}</div>
+      <p class="modulo-etiqueta">{{ modulo.etiqueta }}</p>
+      <h3>{{ modulo.titulo }}</h3>
+      <p>{{ modulo.descripcion }}</p>
+      <ol class="modulo-lecciones">
+        {% for leccion in modulo.lecciones %}
+        <li><span class="num">{{ leccion.numero }}</span> {{ leccion.titulo }}</li>
+        {% endfor %}
+      </ol>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="seccion seccion-alterna" id="yad">
+  <div class="dos-columnas">
+    <div>
+      <p class="sobrelinea">El lenguaje</p>
+      <h2>Sintaxis familiar, palabras en español, aritmética exacta</h2>
+      <p>YAD toma lo esencial de la notación matricial clásica: <code>[1 2; 3 4]</code> es una matriz, <code>A'</code> su transpuesta y <code>A \ b</code> la solución de un sistema. Las palabras clave y las funciones están en español, y también acepta alias de transición para quienes vienen de otros entornos.</p>
+      <ul class="lista-checks">
+        <li><strong>Fracciones exactas.</strong> <code>1/3 + 1/6</code> da <code>1/2</code>, no <code>0.833333</code>.</li>
+        <li><strong>Complejos de serie.</strong> <code>i</code>, <code>raiz(-9)</code>, <code>conjugado</code>, <code>argumento</code> y matrices complejas.</li>
+        <li><strong>Álgebra lineal completa.</strong> <code>gauss</code>, <code>rref</code>, <code>inv</code>, <code>det</code>, <code>cramer</code>, <code>cruz</code>, <code>triple</code> y más.</li>
+        <li><strong>Sin <code>eval</code>.</strong> Analizador y evaluador propios, con límites de pasos, salida y tamaño de programa.</li>
+        <li><strong>Errores que enseñan.</strong> Los mensajes explican qué salió mal y cómo corregirlo.</li>
+      </ul>
+    </div>
+    <div class="panel-codigo">
+      <div class="ventana-barra">
+        <span class="punto rojo"></span><span class="punto ambar"></span><span class="punto verde"></span>
+        <span class="ventana-titulo">complejos.yad</span>
+      </div>
+<pre><code><span class="c-kw">yad basico</span>
+z = 3 + 2i;
+w = 1 - 4i;
+<span class="c-kw">mostrar</span> z * w
+<span class="c-kw">mostrar</span> raiz(-9)
+<span class="c-kw">mostrar</span> (1 + i)^8
+<span class="c-kw">mostrar</span> redondear(abs(z), 4)</code></pre>
+      <div class="hero-salida">
+<pre><code>11 - 10i
+3i
+16
+3.6056</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="acceso">
+  <div class="acceso-caja">
+    <div class="acceso-texto">
+      <p class="sobrelinea">Acceso al equipo</p>
+      <h2>Entra con tu cuenta institucional</h2>
+      <p>El curso está reservado al equipo de trabajo. Inicia sesión con Google o Microsoft usando tu cuenta
+        {% for dominio in dominios %}<strong>@{{ dominio }}</strong>{% if not loop.last %} o {% endif %}{% endfor %}.
+        No se piden contraseñas: la identidad la confirma el proveedor y YAD solo guarda tu nombre, correo y avance.</p>
+      {% if hay_allowlist %}
+      <p class="nota-acceso">Este servidor tiene además una <strong>lista blanca</strong>: solo podrán entrar los correos autorizados por el responsable del proyecto.</p>
+      {% endif %}
+      {% if next_url %}
+      <p class="nota-acceso">Después de entrar volverás a la página que intentabas abrir.</p>
+      {% endif %}
+    </div>
+    <div class="acceso-opciones">
+      {% if proveedores.google %}
+      <a class="btn btn-oauth btn-google" href="{{ url_for('auth.login', proveedor='google', next=next_url) if next_url else url_for('auth.login', proveedor='google') }}">
+        <span class="oauth-icono" aria-hidden="true">G</span> Continuar con Google
+      </a>
+      {% endif %}
+      {% if proveedores.microsoft %}
+      <a class="btn btn-oauth btn-microsoft" href="{{ url_for('auth.login', proveedor='microsoft', next=next_url) if next_url else url_for('auth.login', proveedor='microsoft') }}">
+        <span class="oauth-icono" aria-hidden="true">⊞</span> Continuar con Microsoft
+      </a>
+      {% endif %}
+      {% if not proveedores.google and not proveedores.microsoft and not dev_mode %}
+      <div class="aviso aviso-aviso">
+        El inicio de sesión institucional todavía no está configurado en este servidor. Pide al administrador que defina las credenciales OAuth (consulta el README).
+      </div>
+      {% endif %}
+
+      {% if dev_mode %}
+      <div class="dev-caja">
+        <div class="dev-etiqueta">Modo desarrollo · solo local</div>
+        <p>OAuth no está configurado en este entorno. Puedes entrar con un correo institucional de prueba. <strong>Este acceso no existe cuando la aplicación corre en producción.</strong></p>
+        <form method="post" action="{{ url_for('auth.dev_login') }}" class="formulario-apilado">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <label>Correo institucional
+            <input type="email" name="email" value="estudiante@nube.unadmexico.mx" required autocomplete="username">
+          </label>
+          <label>Nombre para mostrar
+            <input type="text" name="nombre" placeholder="Tu nombre" maxlength="80" autocomplete="name">
+          </label>
+          <button class="btn btn-secundario" type="submit">Entrar en modo desarrollo</button>
+        </form>
+      </div>
+      {% endif %}
+
+      <div class="cuenta-caja">
+        <div class="cuenta-tabs" aria-label="Acceso por correo">
+          <details open>
+            <summary>Crear cuenta</summary>
+            <form method="post" action="{{ url_for('auth.registro') }}" class="formulario-apilado">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ next_url }}">
+              <label>Correo institucional
+                <input type="email" name="email" required autocomplete="email">
+              </label>
+              <label>Nombre
+                <input type="text" name="nombre" required maxlength="80" autocomplete="name">
+              </label>
+              <label>Contraseña
+                <input type="password" name="password" required minlength="8" autocomplete="new-password">
+              </label>
+              <label>Confirmar contraseña
+                <input type="password" name="password_confirm" required minlength="8" autocomplete="new-password">
+              </label>
+              <button class="btn btn-primario" type="submit">Crear contraseña y entrar</button>
+            </form>
+          </details>
+          <details>
+            <summary>Ya tengo cuenta</summary>
+            <form method="post" action="{{ url_for('auth.login_local') }}" class="formulario-apilado">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ next_url }}">
+              <label>Correo institucional
+                <input type="email" name="email" required autocomplete="username">
+              </label>
+              <label>Contraseña
+                <input type="password" name="password" required autocomplete="current-password">
+              </label>
+              <button class="btn btn-secundario" type="submit">Iniciar sesión</button>
+            </form>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

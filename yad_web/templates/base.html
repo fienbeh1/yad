@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}YAD · Álgebra lineal en español{% endblock %}</title>
+  <meta name="description" content="YAD: LMS e IDE de álgebra lineal en español. Números, vectores, matrices, sistemas y determinantes, con un intérprete propio.">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f2e24'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23b8f26a'%3EY%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/yad.css') }}">
+  {% block cabeza %}{% endblock %}
+</head>
+<body class="{% block cuerpo_clase %}{% endblock %}">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="topbar">
+    <div class="topbar-interno">
+      <a class="marca" href="{{ url_for('panel.panel') if usuario_actual else url_for('publico.inicio') }}" aria-label="YAD, inicio">
+        <span class="marca-icono" aria-hidden="true">Y</span>
+        <span class="marca-texto">YAD<span class="marca-punto">.</span></span>
+        <span class="marca-sub">Álgebra lineal en español</span>
+      </a>
+      {% if usuario_actual %}
+      <nav class="nav-principal" aria-label="Navegación principal">
+        <a href="{{ url_for('panel.panel') }}" class="{{ 'activo' if request.endpoint == 'panel.panel' }}">Panel</a>
+        <a href="{{ url_for('curso.indice') }}" class="{{ 'activo' if request.blueprint == 'curso' }}">Curso</a>
+        <a href="{{ url_for('taller.indice') }}" class="{{ 'activo' if request.blueprint == 'taller' }}">Laboratorio</a>
+        <a href="{{ url_for('ide.ide') }}" class="{{ 'activo' if request.blueprint == 'ide' }}">IDE</a>
+        <a href="{{ url_for('formulario.formulario') }}" class="{{ 'activo' if request.blueprint == 'formulario' }}">Formulario</a>
+        <a href="{{ url_for('snippets.lista') }}" class="{{ 'activo' if request.blueprint == 'snippets' }}">Snippets</a>
+      </nav>
+      <div class="nav-usuario">
+        <a class="usuario-chip" href="{{ url_for('perfil.ver') }}" title="Tu perfil">
+          <span class="avatar" aria-hidden="true">{{ (perfil_actual.nombre_mostrar if perfil_actual and perfil_actual.nombre_mostrar else usuario_actual.nombre or usuario_actual.email)[:1]|upper }}</span>
+          <span class="usuario-nombre">{{ perfil_actual.nombre_mostrar if perfil_actual and perfil_actual.nombre_mostrar else usuario_actual.nombre or usuario_actual.email }}</span>
+        </a>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-fantasma btn-pequeno" type="submit">Salir</button>
+        </form>
+      </div>
+      {% else %}
+      <nav class="nav-principal nav-publica" aria-label="Navegación">
+        <a href="{{ url_for('publico.inicio') }}#curso">Curso</a>
+        <a href="{{ url_for('publico.inicio') }}#yad">El lenguaje</a>
+        <a href="{{ url_for('publico.inicio') }}#acceso" class="btn btn-primario btn-pequeno">Entrar</a>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="contenido" class="{% block main_clase %}contenedor{% endblock %}">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+      <div class="avisos" role="status" aria-live="polite">
+        {% for categoria, mensaje in mensajes %}
+        <div class="aviso aviso-{{ categoria }}">{{ mensaje }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer class="pie">
+    <div class="pie-interno">
+      <div>
+        <strong>YAD</strong> · YAD Algebra Lineal. Lenguaje, LMS e IDE para aprender álgebra lineal en español.
+      </div>
+      <div class="pie-nota"> Proyecto académico de la UNADM. Contenidos redactados y verificados con el intérprete YAD; sin materiales editoriales de terceros.</div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
